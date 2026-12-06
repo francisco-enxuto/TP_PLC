@@ -20,6 +20,29 @@ precedence = (
 # 1. Estrutura do programa OwO
 # ===============================================================
 
+def p_ficheiro(p):  # Assim o programa aceita funçoes , antes ao criar uma funçao dava erro no end da funçao
+    "Ficheiro : UnidadesPrograma"
+    p[0] = p[1]
+    
+def p_unidades_programa(p):
+    """UnidadesPrograma : UnidadesPrograma UnidadePrograma
+                        | UnidadePrograma"""
+    p[0] = p[1] + [p[2]] if len(p) == 3 else [p[1]]
+
+def p_unidade_programa(p):
+    """UnidadePrograma  : Programa
+                        | Funcao"""
+    p[0] = p[1]
+    
+
+def p_funcao(p):
+    """Funcao   : FUNCTION VAR '(' ListaParams ')' Corpo END
+                | Tipo FUNCTION VAR '(' ListaParams ')' Corpo END"""
+    if len(p) == 8:
+        p[0] = ('funcao', None, p[2], p[4], p[6])
+    else:
+        p[0] = ('funcao', p[1], p[3], p[5], p[7])
+
 def p_programa(p):
     "Programa : PROGRAM VAR Corpo END"
     p[0] = ('programa', p[2], p[3])
@@ -29,7 +52,6 @@ def p_corpo(p):
     "Corpo : Declaracoes Instrucoes"
     p[0] = (p[1], p[2])
     
-
 
 # ###############################################################
 # 2. TwT Declarações ;3
@@ -70,8 +92,12 @@ def p_lista_ints(p):
     """ListaInts : ListaInts ',' INT
                  | INT"""
     p[0] = p[1] + [p[3]] if len(p) == 4 else [p[1]]
+    
 
-
+def p_lista_params(p):
+    """ListaParams  : ListaParams ',' VAR
+                    | VAR"""
+    p[0] = p[1] + [p[3]] if len(p) == 4 else [p[1]]
 
 
 
@@ -124,6 +150,10 @@ def p_instr_if_logico(p):
 def p_instr_if_bloco(p):
     "Instrucao : IF '(' expr ')' THEN Instrucoes ParteElse FimIf"
     p[0] = ('if', p[3], p[6], p[7] )
+
+def p_instr_return(p):
+    "Instrucao : RETURN"
+    p[0] = ('return',)
 
 def p_parte_else(p):
     """ParteElse : ELSE Instrucoes
@@ -201,55 +231,52 @@ def p_lista_expr(p):
 
 
 
-
-
-
 # Mudar nomes das gramáticas
-def p_gramatica(p):
-    """
-    Programa : PROGRAM VAR Linhas END
-
-    Linhas  : Linhas Conteudo
-            | Linhas INT Conteudo
-            | Conteudo
-
-    Conteudo : PRINT '*' ',' Valores
-    Conteudo : Declaracao Variaveis
-    Conteudo : CONTINUE
-    Conteudo : DO INT VAR '=' VarInt ',' VarInt 
-    Conteudo : READ '*' ',' VAR
-    Conteudo : VAR '=' expression
-
-    Valores : Valores ',' Valor
-            | Valor
-    
-    Valor : VAR
-          | STRING
-          | TRUE
-          | FALSE
-          | INT
-
-    Declaracao : INTEGER
-               | REAL
-               | LOGICAL
-               | CHARACTER '*' INT
-
-    Variaveis : Variaveis ',' VAR
-              | VAR
-
-    VarInt : INT
-           | VAR
-           
-    expression : expression '+' term
-               | expression '-' term
-               | term   
-    term : term '*' factor
-         | term '/' factor
-         | factor
-    factor : Valor
-           | '(' expression ')'
-    """
-    pass
+# def p_gramatica(p):
+#    """
+#    Programa : PROGRAM VAR Linhas END
+#
+#    Linhas  : Linhas Conteudo
+#            | Linhas INT Conteudo
+#            | Conteudo
+#
+#    Conteudo : PRINT '*' ',' Valores
+#    Conteudo : Declaracao Variaveis
+#    Conteudo : CONTINUE
+#    Conteudo : DO INT VAR '=' VarInt ',' VarInt 
+#    Conteudo : READ '*' ',' VAR
+#    Conteudo : VAR '=' expression
+#
+#    Valores : Valores ',' Valor
+#            | Valor
+#    
+#    Valor : VAR
+#          | STRING
+#          | TRUE
+#          | FALSE
+#          | INT
+#
+#    Declaracao : INTEGER
+#               | REAL
+#               | LOGICAL
+#               | CHARACTER '*' INT
+#
+#    Variaveis : Variaveis ',' VAR
+#              | VAR
+#
+#    VarInt : INT
+#           | VAR
+#           
+#    expression : expression '+' term
+#               | expression '-' term
+#               | term   
+#    term : term '*' factor
+#         | term '/' factor
+#         | factor
+#    factor : Valor
+#           | '(' expression ')'
+#    """
+#    pass
 
 def p_error(p):
     if p:
@@ -277,9 +304,9 @@ exemplo1 = """
 parser.success = True  # Reinicialização essencial!
 parser.parse(exemplo1, lexer=lexer)
 if parser.success:
-    print(f"✓ VÁLIDA:   {exemplo1}")
+    print(f"✓ exemplo1 VÁLIDA:   {exemplo1}")
 else:
-    print(f"✗ INVÁLIDA: {exemplo1}")
+    print(f"✗ exemplo1 INVÁLIDA: {exemplo1}")
     
 
 exemplo2 = {
@@ -350,12 +377,14 @@ exemplo2 = {
 
 
 # for frase in exemplos:
-parser.success = True  # Reinicialização essencial!
-parser.parse(exemplo1, lexer=lexer)
-if parser.success:
-    print(f"✓ VÁLIDA:   {exemplo1}")
-else:
-    print(f"✗ INVÁLIDA: {exemplo1}")
+for nome, codigo in exemplo2.items():
+    parser.success = True      # reinicializar antes de cada parse
+    lexer.lineno = 0           # para os números de linha dos erros baterem certo
+    ast = parser.parse(codigo, lexer=lexer)
+    if parser.success:
+        print(f"✓ VÁLIDA:   {nome}")
+    else:
+        print(f"✗ INVÁLIDA: {nome}\n{codigo}")
 
 
 # if __name__ == "__main__":

@@ -33,6 +33,8 @@ tokens = (
     'INT',
     'STRING',
     'FLOAT',
+    'FUNCTION', # Funções
+    'RETURN'
 )
 
 literals = {'+', '(', ')', '-', '*', '/', '=', ',', ';'}
@@ -99,6 +101,14 @@ def t_PRINT(t):
 
 def t_END(t):
     r'[eE][nN][dD]'
+    return t
+
+def t_FUNCTION(t):
+    r'[fF][uU][nN][cC][tT][iI][oO][nN]'
+    return t
+
+def t_RETURN(t):
+    r'[rR][eE][tT][uU][rR][nN]'
     return t
 
 
