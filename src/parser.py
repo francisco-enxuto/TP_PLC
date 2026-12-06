@@ -31,9 +31,9 @@ def p_unidades_programa(p):
 
 def p_unidade_programa(p):
     """UnidadePrograma  : Programa
-                        | Funcao"""
+                        | Funcao
+                        | Subrotina"""
     p[0] = p[1]
-    
 
 def p_funcao(p):
     """Funcao   : FUNCTION VAR '(' ListaParams ')' Corpo END
@@ -52,6 +52,13 @@ def p_corpo(p):
     "Corpo : Declaracoes Instrucoes"
     p[0] = (p[1], p[2])
     
+def p_subrotina(p):
+    """Subrotina : SUBROUTINE VAR '(' ListaParams ')' Corpo END
+                 | SUBROUTINE VAR Corpo END"""
+    if len(p) == 8:
+        p[0] = ('subrotina', p[2], p[4], p[6])
+    else:
+        p[0] = ('subrotina', p[2], [], p[3])
 
 # ###############################################################
 # 2. TwT Declarações ;3
@@ -107,14 +114,14 @@ def p_lista_params(p):
 # /\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\/\
 
 def p_instrucoes(p):
-    """Instrucoes : Instrucoes Linha
-                  | """
+    """Instrucoes   : Instrucoes Linha
+                    | """
     p[0] = p[1] +[p[2]] if len(p)==3 else []
 
 def p_linha(p):
-    """Linha : INT Instrucao
-             | Instrucao"""
-    p[0] = ('label', p[1], p[2]) if len(p)==3 else []
+    """Linha    : INT Instrucao
+                | Instrucao"""
+    p[0] = ('label', p[1], p[2]) if len(p)==3 else p[1]
 
 def p_instr_atrib(p):
     "Instrucao : Alvo '=' expr"
@@ -129,8 +136,8 @@ def p_instr_read(p):
     p[0] = ('read', p[4])
 
 def p_instr_do(p):
-    """Instrucao : DO INT VAR '=' expr ',' expr
-                 | DO INT VAR '=' expr ',' expr ',' expr"""
+    """Instrucao    : DO INT VAR '=' expr ',' expr
+                    | DO INT VAR '=' expr ',' expr ',' expr"""
     pos = p[9] if len(p)==10 else ('lit', 1)
     p[0] = ('do', p[2], p[3], p[5], p[7], pos)
 
@@ -154,15 +161,20 @@ def p_instr_if_bloco(p):
 def p_instr_return(p):
     "Instrucao : RETURN"
     p[0] = ('return',)
+    
+def p_instr_call(p):
+    """Instrucao    : CALL VAR '(' ListaExpr ')'
+                    | CALL VAR"""
+    p[0] = ('call', p[2], p[4] if len(p) == 6 else [])
 
 def p_parte_else(p):
-    """ParteElse : ELSE Instrucoes
-                 | """
+    """ParteElse    : ELSE Instrucoes
+                    | """
     p[0] = p[2] if len(p)==3 else []
 
 def p_fim_if(p):
-    """FimIf : ENDIF
-             | END IF"""
+    """FimIf    : ENDIF
+                | END IF"""
     pass
 
 
@@ -173,9 +185,9 @@ def p_alvo(p):
 
 
 def p_lista_alvos(p):
-    """ListaAlvos : ListaAlvos ',' Alvo
-                  | Alvo"""
-    p[0] = p[1] + [p[3]] if len(p)==4 else p[1]
+    """ListaAlvos   : ListaAlvos ',' Alvo
+                    | Alvo"""
+    p[0] = p[1] + [p[3]] if len(p)==4 else [p[1]]
 
 
 # ===============================================================
@@ -222,8 +234,8 @@ def p_expr_alvo(p):
     p[0] = p[1]
 
 def p_lista_expr(p):
-    """ListaExpr : ListaExpr ',' expr
-                 | expr"""
+    """ListaExpr    : ListaExpr ',' expr
+                    | expr"""
     p[0] = p[1] + [p[3]] if len(p) == 4 else [p[1]]
 
 # ===============================================================
@@ -310,7 +322,7 @@ else:
     
 
 exemplo2 = {
-"primo": """
+"primo": """\
       PROGRAM PRIMO
       INTEGER NUM, I
       LOGICAL ISPRIM
@@ -332,7 +344,7 @@ exemplo2 = {
       ENDIF
       END
 """,
-"soma": """
+"soma": """\
       PROGRAM SOMAARR
       INTEGER NUMS(5)
       INTEGER I, SOMA
@@ -345,7 +357,7 @@ exemplo2 = {
       PRINT *, 'A soma dos numeros e: ', SOMA
       END
 """,
-"conversao": """
+"conversao": """\
       PROGRAM CONVERSAO
       INTEGER NUM, BASE, RESULT, CONVRT
       PRINT *, 'INTRODUZA UM NUMERO DECIMAL INTEIRO:'
@@ -379,7 +391,7 @@ exemplo2 = {
 # for frase in exemplos:
 for nome, codigo in exemplo2.items():
     parser.success = True      # reinicializar antes de cada parse
-    lexer.lineno = 0           # para os números de linha dos erros baterem certo
+    lexer.lineno = 1           # para os números de linha dos erros baterem certo
     ast = parser.parse(codigo, lexer=lexer)
     if parser.success:
         print(f"✓ VÁLIDA:   {nome}")

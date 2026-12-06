@@ -34,7 +34,9 @@ tokens = (
     'STRING',
     'FLOAT',
     'FUNCTION', # Funções
-    'RETURN'
+    'RETURN',
+    'SUBROUTINE',
+    'CALL',
 )
 
 literals = {'+', '(', ')', '-', '*', '/', '=', ',', ';'}
@@ -109,6 +111,14 @@ def t_FUNCTION(t):
 
 def t_RETURN(t):
     r'[rR][eE][tT][uU][rR][nN]'
+    return t
+
+def t_SUBROUTINE(t):
+    r'[sS][uU][bB][rR][oO][uU][tT][iI][nN][eE]'
+    return t
+
+def t_CALL(t):
+    r'[cC][aA][lL][lL]'
     return t
 
 
